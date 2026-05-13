@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MILDB — US Military Asset Directory</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="site-header">
+  <div id="header-top">
+    <div>
+      <div id="site-title">MILDB<span>US Military Asset Directory</span></div>
+    </div>
+    <div id="header-meta">
+      <strong>15</strong> Aircraft &nbsp;|&nbsp; <strong>8</strong> Naval Assets &nbsp;|&nbsp; <strong>12</strong> Bases<br>
+      Updated: May 2026 &nbsp;|&nbsp; Data: Public Sources
+    </div>
+  </div>
+  <nav id="main-nav">
+    <a href="index.html" class="active">Home</a>
+    <a href="aircraft.html">Aircraft</a>
+    <a href="naval.html">Naval</a>
+    <a href="bases.html">Bases</a>
+    <a href="news.html">News</a>
+    <a href="cards.html">Cards</a>
+    <a href="quiz.html">Quiz</a>
+  </nav>
+</div>
+
+<div id="ticker-bar">
+  <span>&#9632;</span> LATEST: B-21 Raider achieves IOC at Ellsworth AFB &nbsp;&nbsp;
+  <span>&#9632;</span> F-15EX deliveries reach 50 aircraft &nbsp;&nbsp;
+  <span>&#9632;</span> Virginia Block V SSN commissioned &nbsp;&nbsp;
+  <span>&#9632;</span> FY2027 DoD budget request: $923B &nbsp;&nbsp;
+  <span>&#9632;</span> USMC F-35B achieves full FOC across all squadrons
+</div>
+
+<div id="wrapper">
+  <div id="content-area">
+    <div id="main-col">
+
+      <!-- INTRO -->
+      <div class="box">
+        <div class="box-header">About This Resource</div>
+        <div class="box-body">
+          <p class="section-intro">
+            MILDB is a reference directory covering US military aviation assets, naval platforms, and installation locations.
+            Data is compiled from publicly available sources including official DoD releases, Congressional Budget Justifications, and open-source defense reporting.
+            All figures are approximate and reflect publicly disclosed information only.
+          </p>
+        </div>
+      </div>
+
+      <!-- LATEST NEWS -->
+      <div class="box">
+        <div class="box-header">
+          Latest News
+          <a href="news.html" class="btn-outline">All News &rarr;</a>
+        </div>
+        <div class="box-body">
+          <ul class="news-list" id="home-news"></ul>
+        </div>
+      </div>
+
+      <!-- FEATURED AIRCRAFT -->
+      <div class="box">
+        <div class="box-header">
+          Featured Aircraft
+          <a href="aircraft.html" class="btn-outline">Full Directory &rarr;</a>
+        </div>
+        <div class="box-body">
+          <div class="aircraft-grid" id="home-aircraft"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="side-col">
+
+      <!-- QUICK STATS -->
+      <div class="box">
+        <div class="box-header">Quick Stats</div>
+        <div class="box-body">
+          <div class="sidebar-stat"><span class="s-label">5th Gen Fighters</span><span class="s-val">4</span></div>
+          <div class="sidebar-stat"><span class="s-label">Active Carriers</span><span class="s-val">11</span></div>
+          <div class="sidebar-stat"><span class="s-label">SSBNs</span><span class="s-val">14</span></div>
+          <div class="sidebar-stat"><span class="s-label">F-35 Total Fleet</span><span class="s-val">600+</span></div>
+          <div class="sidebar-stat"><span class="s-label">B-21 IOC</span><span class="s-val">2026</span></div>
+          <div class="sidebar-stat"><span class="s-label">USAF Personnel</span><span class="s-val">329,600</span></div>
+          <div class="sidebar-stat"><span class="s-label">USN Personnel</span><span class="s-val">347,000</span></div>
+          <div class="sidebar-stat"><span class="s-label">USMC Personnel</span><span class="s-val">177,000</span></div>
+        </div>
+      </div>
+
+      <!-- SECTIONS -->
+      <div class="box">
+        <div class="box-header">Sections</div>
+        <div class="box-body">
+          <ul class="sidebar-links">
+            <li><a href="aircraft.html"><span class="arrow">&#9658;</span> Aircraft Directory</a></li>
+            <li><a href="naval.html"><span class="arrow">&#9658;</span> Naval Asset Directory</a></li>
+            <li><a href="bases.html"><span class="arrow">&#9658;</span> US Military Bases</a></li>
+            <li><a href="news.html"><span class="arrow">&#9658;</span> Defense News</a></li>
+            <li><a href="cards.html"><span class="arrow">&#9658;</span> Trading Cards</a></li>
+            <li><a href="quiz.html"><span class="arrow">&#9658;</span> Recognition Quiz</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- BRANCHES -->
+      <div class="box">
+        <div class="box-header">Browse by Branch</div>
+        <div class="box-body">
+          <ul class="sidebar-links">
+            <li><a href="aircraft.html?branch=USAF"><span class="arrow">&#9658;</span> US Air Force (USAF)</a></li>
+            <li><a href="aircraft.html?branch=USN"><span class="arrow">&#9658;</span> US Navy (USN)</a></li>
+            <li><a href="aircraft.html?branch=USMC"><span class="arrow">&#9658;</span> US Marine Corps (USMC)</a></li>
+            <li><a href="naval.html"><span class="arrow">&#9658;</span> Naval Surface / Sub</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- DISCLAIMER -->
+      <div class="box">
+        <div class="box-header">Disclaimer</div>
+        <div class="box-body" style="font-size:10px; color:#555; line-height:1.6;">
+          All information presented on this site is derived from publicly available sources.
+          No classified or restricted information is presented. Data is for reference and entertainment purposes only.
+          Figures may not reflect current operational status.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="site-footer">
+  &copy;2026 MILDB &bull; US Military Asset Directory &bull; All data from public sources &bull;
+  <a href="aircraft.html">Aircraft</a> &bull;
+  <a href="naval.html">Naval</a> &bull;
+  <a href="bases.html">Bases</a> &bull;
+  <a href="quiz.html">Quiz</a> &bull;
+  <a href="admin-login.html" style="color:#333;">Admin</a>
+</div>
+
+<script src="data.js"></script>
+<script>
+// Show admin indicator if logged in
+if (sessionStorage.getItem('mildb_admin') === '1') {
+  const ind = document.createElement('div');
+  ind.className = 'admin-mode-indicator';
+  ind.innerHTML = '&#9632; Admin Mode &nbsp;<a href="admin.html" style="color:#b8860b; pointer-events:all;">Panel</a>';
+  ind.style.pointerEvents = 'none';
+  document.body.appendChild(ind);
+}
+
+// Render home news (first 5)
+const newsList = document.getElementById('home-news');
+NEWS_DATA.slice(0, 5).forEach(n => {
+  const li = document.createElement('li');
+  li.innerHTML = `
+    <div class="news-date">${n.date}</div>
+    <div class="news-title">
+      <span class="news-tag tag-${n.tag}">${n.tag.toUpperCase()}</span>
+      <a href="news-detail.html?id=${n.id}">${n.title}</a>
+    </div>
+  `;
+  newsList.appendChild(li);
+});
+
+// Render featured aircraft (first 6)
+const acGrid = document.getElementById('home-aircraft');
+AIRCRAFT_DATA.slice(0, 6).forEach(ac => {
+  const a = document.createElement('a');
+  a.href = `aircraft-detail.html?id=${ac.id}`;
+  a.className = 'aircraft-card';
+  a.innerHTML = `
+    <div class="card-img">
+      ${ac.img ? `<img src="${ac.img}" alt="${ac.desig}">` : `<span class="no-img">&#9992;</span>`}
+    </div>
+    <div class="card-info">
+      <div class="card-desig">${ac.desig}</div>
+      <div class="card-name">${ac.name}</div>
+      <div class="card-role">${ac.role}</div>
+    </div>
+  `;
+  acGrid.appendChild(a);
+});
+</script>
+</body>
+</html>

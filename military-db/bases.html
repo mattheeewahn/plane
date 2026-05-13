@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US Military Bases — MILDB</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #map-svg { background: #080f08; }
+  .state-path { fill: #0d1a0d; stroke: #1a2a1a; stroke-width: 0.5; }
+  .state-path:hover { fill: #111f11; }
+  .base-marker { cursor: pointer; }
+  .base-marker circle { transition: r 0.1s, fill 0.1s; }
+  .base-marker:hover circle { fill: #f0c040; }
+  .base-marker text { pointer-events: none; }
+  #base-tooltip {
+    position: fixed;
+    background: #000;
+    border: 1px solid #b8860b;
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 11px;
+    color: #e8e8e8;
+    pointer-events: none;
+    display: none;
+    z-index: 100;
+    max-width: 260px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div id="site-header">
+  <div id="header-top">
+    <div>
+      <div id="site-title">MILDB<span>US Military Asset Directory</span></div>
+    </div>
+    <div id="header-meta">
+      <strong>15</strong> Aircraft &nbsp;|&nbsp; <strong>8</strong> Naval Assets &nbsp;|&nbsp; <strong>12</strong> Bases<br>
+      Updated: May 2026 &nbsp;|&nbsp; Data: Public Sources
+    </div>
+  </div>
+  <nav id="main-nav">
+    <a href="index.html">Home</a>
+    <a href="aircraft.html">Aircraft</a>
+    <a href="naval.html">Naval</a>
+    <a href="bases.html" class="active">Bases</a>
+    <a href="news.html">News</a>
+    <a href="cards.html">Cards</a>
+    <a href="quiz.html">Quiz</a>
+  </nav>
+</div>
+
+<div id="base-tooltip"></div>
+
+<div id="wrapper">
+  <div id="content-area">
+    <div id="main-col">
+
+      <div class="page-title">US Military Installation Directory</div>
+
+      <p class="section-intro">
+        Major US military installations including Air Force bases, Naval stations, and Army posts.
+        Overseas installations included. Hover over markers on the map for quick info.
+        Click a base in the list below for full details.
+      </p>
+
+      <!-- SIMPLE MAP (SVG schematic) -->
+      <div class="box">
+        <div class="box-header">Installation Map (CONUS + Selected Overseas)</div>
+        <div class="box-body" style="padding:0;">
+          <div style="position:relative; overflow:hidden;">
+            <svg id="map-svg" viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg">
+              <!-- Simplified US outline -->
+              <rect x="0" y="0" width="960" height="600" fill="#080f08"/>
+              <!-- Continental US rough outline -->
+              <polygon class="state-path" points="
+                120,120 200,100 280,90 360,85 440,80 520,82 600,85 680,90 760,95 820,100
+                840,130 850,160 845,190 830,220 810,240 790,260 770,280 750,300
+                720,320 700,340 680,360 660,370 640,380 600,390 560,395 520,400
+                480,405 440,410 400,415 360,420 320,425 280,430 240,435 200,440
+                160,445 130,450 110,440 100,420 95,400 90,380 88,360 90,340
+                95,320 100,300 105,280 108,260 110,240 112,220 115,200 118,180 120,160 120,140
+              " fill="#0d1a0d" stroke="#1a2a1a" stroke-width="1"/>
+              <!-- Florida peninsula -->
+              <polygon class="state-path" points="620,390 640,380 660,370 670,400 665,430 650,460 630,480 615,470 610,450 612,420" fill="#0d1a0d" stroke="#1a2a1a" stroke-width="0.5"/>
+              <!-- Great Lakes rough -->
+              <ellipse cx="580" cy="200" rx="30" ry="12" fill="#080f08" opacity="0.6"/>
+              <ellipse cx="640" cy="185" rx="20" ry="8" fill="#080f08" opacity="0.6"/>
+
+              <!-- Base markers will be injected by JS -->
+              <g id="base-markers"></g>
+
+              <!-- Legend -->
+              <g transform="translate(20, 520)">
+                <circle cx="8" cy="8" r="5" fill="#b8860b"/>
+                <text x="18" y="12" fill="#666" font-size="10" font-family="monospace">USAF</text>
+                <circle cx="68" cy="8" r="5" fill="#4a8ab8"/>
+                <text x="78" y="12" fill="#666" font-size="10" font-family="monospace">USN</text>
+                <circle cx="118" cy="8" r="5" fill="#4a8a4a"/>
+                <text x="128" y="12" fill="#666" font-size="10" font-family="monospace">USMC</text>
+                <circle cx="178" cy="8" r="5" fill="#8a6a4a"/>
+                <text x="188" y="12" fill="#666" font-size="10" font-family="monospace">USA</text>
+              </g>
+
+              <!-- Overseas label areas -->
+              <text x="820" y="480" fill="#1a3a1a" font-size="9" font-family="monospace">PACIFIC</text>
+              <text x="50" y="480" fill="#1a3a1a" font-size="9" font-family="monospace">ATLANTIC</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- BASE LIST -->
+      <div class="filter-tabs" id="branch-tabs">
+        <button class="active" onclick="setBranch('ALL', this)">All</button>
+        <button onclick="setBranch('USAF', this)">USAF</button>
+        <button onclick="setBranch('USN', this)">USN</button>
+        <button onclick="setBranch('USMC', this)">USMC</button>
+        <button onclick="setBranch('USA', this)">Army</button>
+      </div>
+
+      <div class="box">
+        <div class="box-header">Installations <span class="count" id="base-count"></span></div>
+        <div class="box-body">
+          <div id="base-list"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="side-col">
+      <div class="box">
+        <div class="box-header">By Branch</div>
+        <div class="box-body">
+          <div class="sidebar-stat"><span class="s-label">USAF Bases</span><span class="s-val" id="cnt-usaf">—</span></div>
+          <div class="sidebar-stat"><span class="s-label">USN Stations</span><span class="s-val" id="cnt-usn">—</span></div>
+          <div class="sidebar-stat"><span class="s-label">USMC Bases</span><span class="s-val" id="cnt-usmc">—</span></div>
+          <div class="sidebar-stat"><span class="s-label">Army Posts</span><span class="s-val" id="cnt-usa">—</span></div>
+          <div class="sidebar-stat"><span class="s-label">Overseas</span><span class="s-val">2</span></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-header">Navigation</div>
+        <div class="box-body">
+          <ul class="sidebar-links">
+            <li><a href="index.html"><span class="arrow">&#9658;</span> Home</a></li>
+            <li><a href="aircraft.html"><span class="arrow">&#9658;</span> Aircraft Directory</a></li>
+            <li><a href="naval.html"><span class="arrow">&#9658;</span> Naval Assets</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer">
+  &copy;2026 MILDB &bull; US Military Asset Directory &bull; All data from public sources
+</div>
+
+<script src="data.js"></script>
+<script>
+let currentBranch = 'ALL';
+const tooltip = document.getElementById('base-tooltip');
+
+// Map projection: simple linear mapping lat/lng to SVG coords (CONUS only)
+function project(lat, lng) {
+  // CONUS bounds: lat 24-50, lng -125 to -66
+  // Overseas: handled separately
+  const isOverseas = lng > 0 || lng < -130;
+  if (isOverseas) {
+    // Place overseas bases in a corner
+    if (lng > 0) return { x: 880, y: 200 + (lat - 26) * 8 }; // Asia
+    return { x: 880, y: 400 };
+  }
+  const x = ((lng - (-125)) / ((-66) - (-125))) * 700 + 100;
+  const y = ((50 - lat) / (50 - 24)) * 320 + 80;
+  return { x, y };
+}
+
+const branchColors = { USAF: '#b8860b', USN: '#4a8ab8', USMC: '#4a8a4a', USA: '#8a6a4a' };
+
+function renderMap() {
+  const g = document.getElementById('base-markers');
+  g.innerHTML = '';
+  BASES_DATA.forEach(base => {
+    const { x, y } = project(base.lat, base.lng);
+    const color = branchColors[base.branch] || '#888';
+    const marker = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    marker.setAttribute('class', 'base-marker');
+    marker.innerHTML = `
+      <circle cx="${x}" cy="${y}" r="5" fill="${color}" stroke="#000" stroke-width="1"/>
+      <text x="${x+7}" y="${y+4}" fill="${color}" font-size="8" font-family="monospace">${base.id.toUpperCase()}</text>
+    `;
+    marker.addEventListener('mousemove', e => {
+      tooltip.style.display = 'block';
+      tooltip.style.left = (e.clientX + 14) + 'px';
+      tooltip.style.top = (e.clientY - 10) + 'px';
+      tooltip.innerHTML = `<strong style="color:#d4a017;">${base.name}</strong><br>
+        <span style="color:#888;">${base.branch} &bull; ${base.state}</span><br>
+        ${base.units.map(u => `<span style="color:#666;">&#9658; ${u}</span>`).join('<br>')}`;
+    });
+    marker.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+    g.appendChild(marker);
+  });
+}
+
+function setBranch(b, el) {
+  currentBranch = b;
+  document.querySelectorAll('#branch-tabs button').forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const data = BASES_DATA.filter(b => currentBranch === 'ALL' || b.branch === currentBranch);
+  document.getElementById('base-count').textContent = `(${data.length})`;
+
+  const list = document.getElementById('base-list');
+  list.innerHTML = '';
+  data.forEach(base => {
+    const color = branchColors[base.branch] || '#888';
+    const div = document.createElement('div');
+    div.style.cssText = 'border:1px solid #2a2a2a; background:#111; padding:10px; margin-bottom:8px;';
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+        <div>
+          <span style="font-family:monospace; font-size:13px; color:${color}; font-weight:bold;">${base.name}</span>
+        </div>
+        <span style="font-size:10px; color:${color}; font-family:monospace; border:1px solid ${color}; padding:1px 6px; white-space:nowrap;">${base.branch}</span>
+      </div>
+      <div style="font-size:11px; color:#666; font-family:monospace; margin-bottom:6px;">${base.state}</div>
+      <p style="font-size:12px; color:#888; margin-bottom:6px; line-height:1.6;">${base.desc}</p>
+      <div style="font-size:11px; color:#555;">
+        ${base.units.map(u => `<span style="display:inline-block; margin-right:12px; color:#666;">&#9658; ${u}</span>`).join('')}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// Counts
+document.getElementById('cnt-usaf').textContent = BASES_DATA.filter(b => b.branch === 'USAF').length;
+document.getElementById('cnt-usn').textContent = BASES_DATA.filter(b => b.branch === 'USN').length;
+document.getElementById('cnt-usmc').textContent = BASES_DATA.filter(b => b.branch === 'USMC').length;
+document.getElementById('cnt-usa').textContent = BASES_DATA.filter(b => b.branch === 'USA').length;
+
+renderMap();
+renderList();
+</script>
+</body>
+</html>

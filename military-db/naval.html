@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naval Assets — MILDB</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="site-header">
+  <div id="header-top">
+    <div>
+      <div id="site-title">MILDB<span>US Military Asset Directory</span></div>
+    </div>
+    <div id="header-meta">
+      <strong>15</strong> Aircraft &nbsp;|&nbsp; <strong>8</strong> Naval Assets &nbsp;|&nbsp; <strong>12</strong> Bases<br>
+      Updated: May 2026 &nbsp;|&nbsp; Data: Public Sources
+    </div>
+  </div>
+  <nav id="main-nav">
+    <a href="index.html">Home</a>
+    <a href="aircraft.html">Aircraft</a>
+    <a href="naval.html" class="active">Naval</a>
+    <a href="bases.html">Bases</a>
+    <a href="news.html">News</a>
+    <a href="cards.html">Cards</a>
+    <a href="quiz.html">Quiz</a>
+  </nav>
+</div>
+
+<div id="wrapper">
+  <div id="content-area">
+    <div id="main-col">
+
+      <div class="page-title">Naval Asset Directory</div>
+
+      <p class="section-intro">
+        US Navy surface combatants, submarines, and amphibious assault ships.
+        Displacement, crew, and armament figures are approximate and based on publicly available data.
+        Class lead ships are listed as representative entries.
+      </p>
+
+      <div class="filter-tabs" id="type-tabs">
+        <button class="active" onclick="setType('ALL', this)">All</button>
+        <button onclick="setType('Carrier', this)">Carriers</button>
+        <button onclick="setType('Destroyer', this)">Destroyers</button>
+        <button onclick="setType('Submarine', this)">Submarines</button>
+        <button onclick="setType('Amphibious', this)">Amphibious</button>
+      </div>
+
+      <div class="box">
+        <div class="box-header">Naval Assets <span class="count" id="naval-count"></span></div>
+        <div class="box-body" style="overflow-x:auto;">
+          <table class="data-table" id="naval-table">
+            <thead>
+              <tr>
+                <th>Desig.</th>
+                <th>Name</th>
+                <th>Class</th>
+                <th>Type</th>
+                <th>Displacement</th>
+                <th>Length</th>
+                <th>Crew</th>
+                <th>Speed</th>
+                <th>Commissioned</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="naval-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="naval-cards-wrap">
+        <div class="box">
+          <div class="box-header">Asset Overview</div>
+          <div class="box-body" id="naval-cards"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="side-col">
+      <div class="box">
+        <div class="box-header">Fleet Summary</div>
+        <div class="box-body">
+          <div class="sidebar-stat"><span class="s-label">Carriers (CVN)</span><span class="s-val">11</span></div>
+          <div class="sidebar-stat"><span class="s-label">Destroyers (DDG)</span><span class="s-val">70+</span></div>
+          <div class="sidebar-stat"><span class="s-label">Cruisers (CG)</span><span class="s-val">~5</span></div>
+          <div class="sidebar-stat"><span class="s-label">Attack Subs (SSN)</span><span class="s-val">50+</span></div>
+          <div class="sidebar-stat"><span class="s-label">Ballistic Subs (SSBN)</span><span class="s-val">14</span></div>
+          <div class="sidebar-stat"><span class="s-label">Amphibious (LHD/LHA)</span><span class="s-val">9</span></div>
+          <div class="sidebar-stat"><span class="s-label">LCS</span><span class="s-val">~20</span></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-header">Navigation</div>
+        <div class="box-body">
+          <ul class="sidebar-links">
+            <li><a href="index.html"><span class="arrow">&#9658;</span> Home</a></li>
+            <li><a href="aircraft.html"><span class="arrow">&#9658;</span> Aircraft Directory</a></li>
+            <li><a href="bases.html"><span class="arrow">&#9658;</span> US Bases</a></li>
+            <li><a href="cards.html"><span class="arrow">&#9658;</span> Trading Cards</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer">
+  &copy;2026 MILDB &bull; US Military Asset Directory &bull; All data from public sources
+</div>
+
+<script src="data.js"></script>
+<script>
+let currentType = 'ALL';
+const isAdmin = sessionStorage.getItem('mildb_admin') === '1';
+
+// Merge saved naval images from admin panel
+function getNavalDataWithImages() {
+  try {
+    const saved = localStorage.getItem('mildb_naval_imgs');
+    if (saved) {
+      const imgs = JSON.parse(saved);
+      return NAVAL_DATA.map(n => ({ ...n, img: imgs[n.id] || n.img || '' }));
+    }
+  } catch(e) {}
+  return NAVAL_DATA;
+}
+const NAVAL_DISPLAY = getNavalDataWithImages();
+
+function setType(t, el) {
+  currentType = t;
+  document.querySelectorAll('#type-tabs button').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function getFiltered() {
+  return NAVAL_DISPLAY.filter(n => {
+    if (currentType === 'ALL') return true;
+    if (currentType === 'Carrier') return n.type.includes('Carrier');
+    if (currentType === 'Destroyer') return n.type.includes('Destroyer') || n.type.includes('Cruiser') || n.type.includes('Littoral');
+    if (currentType === 'Submarine') return n.type.includes('Submarine');
+    if (currentType === 'Amphibious') return n.type.includes('Amphibious');
+    return true;
+  });
+}
+
+function render() {
+  const data = getFiltered();
+  document.getElementById('naval-count').textContent = `(${data.length})`;
+
+  const tbody = document.getElementById('naval-tbody');
+  tbody.innerHTML = '';
+  data.forEach(n => {
+    const statusColor = n.status === 'Active' ? '#6ab86a' : n.status === 'Phasing Out' ? '#d4a017' : '#c86060';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="mono" style="color:#d4a017;">${n.desig}</td>
+      <td><strong style="color:#e8e8e8;">${n.name}</strong></td>
+      <td>${n.class}</td>
+      <td>${n.type}</td>
+      <td class="mono">${n.displacement_tons.toLocaleString()} t</td>
+      <td class="mono">${n.length_m} m</td>
+      <td class="mono">${n.crew.toLocaleString()}</td>
+      <td class="mono">${n.speed_kts} kts</td>
+      <td class="mono">${n.commissioned}</td>
+      <td style="color:${statusColor};">${n.status}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const cards = document.getElementById('naval-cards');
+  cards.innerHTML = '';
+  data.forEach(n => {
+    const statusColor = n.status === 'Active' ? '#6ab86a' : n.status === 'Phasing Out' ? '#d4a017' : '#c86060';
+    const div = document.createElement('div');
+    div.style.cssText = 'border:1px solid #2a2a2a; background:#111; margin-bottom:10px; overflow:hidden;';
+
+    const imgHtml = n.img
+      ? `<div style="width:220px; flex-shrink:0; background:#0a0a0a; border-right:1px solid #2a2a2a; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+           <img src="${n.img}" alt="${n.name}" style="width:100%; height:140px; object-fit:cover; filter:grayscale(20%); display:block;">
+         </div>`
+      : `<div style="width:220px; flex-shrink:0; background:#0a0a0a; border-right:1px solid #2a2a2a; display:flex; align-items:center; justify-content:center; height:140px; font-size:36px; color:#1e1e1e;">&#9875;</div>`;
+
+    div.innerHTML = `
+      <div style="display:flex; align-items:stretch;">
+        ${imgHtml}
+        <div style="padding:12px; flex:1; min-width:0;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+            <div>
+              <span style="font-family:monospace; font-size:14px; color:#d4a017; font-weight:bold;">${n.desig}</span>
+              <span style="font-size:13px; color:#e8e8e8; margin-left:8px;">${n.name}</span>
+              <span style="font-size:10px; color:#555; margin-left:8px; font-family:monospace; text-transform:uppercase;">${n.class}</span>
+            </div>
+            <span style="font-size:10px; color:${statusColor}; font-family:monospace; border:1px solid ${statusColor}; padding:1px 6px; white-space:nowrap;">${n.status}</span>
+          </div>
+          <p style="font-size:12px; color:#888; margin-bottom:8px; line-height:1.6;">${n.desc}</p>
+          <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:11px; font-family:monospace; color:#666;">
+            <span>Type: <span style="color:#aaa;">${n.type}</span></span>
+            <span>Displacement: <span style="color:#aaa;">${n.displacement_tons.toLocaleString()} t</span></span>
+            <span>Length: <span style="color:#aaa;">${n.length_m} m</span></span>
+            <span>Crew: <span style="color:#aaa;">${n.crew.toLocaleString()}</span></span>
+            <span>Speed: <span style="color:#aaa;">${n.speed_kts} kts</span></span>
+            ${n.aircraft > 0 ? `<span>Aircraft: <span style="color:#aaa;">${n.aircraft}</span></span>` : ''}
+            <span>Homeport: <span style="color:#aaa;">${n.homeport}</span></span>
+          </div>
+          ${isAdmin ? `<div style="margin-top:8px;"><a href="admin.html?editnaval=${n.id}" style="font-size:10px; color:#b8860b; font-family:monospace; text-transform:uppercase; letter-spacing:1px; border:1px solid #b8860b; padding:2px 8px;">Edit Image</a></div>` : ''}
+        </div>
+      </div>
+    `;
+    cards.appendChild(div);
+  });
+}
+
+render();
+</script>
+</body>
+</html>

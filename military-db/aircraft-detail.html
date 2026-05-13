@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aircraft Detail — MILDB</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="site-header">
+  <div id="header-top">
+    <div>
+      <div id="site-title">MILDB<span>US Military Asset Directory</span></div>
+    </div>
+    <div id="header-meta">
+      <strong>15</strong> Aircraft &nbsp;|&nbsp; <strong>8</strong> Naval Assets &nbsp;|&nbsp; <strong>12</strong> Bases<br>
+      Updated: May 2026 &nbsp;|&nbsp; Data: Public Sources
+    </div>
+  </div>
+  <nav id="main-nav">
+    <a href="index.html">Home</a>
+    <a href="aircraft.html" class="active">Aircraft</a>
+    <a href="naval.html">Naval</a>
+    <a href="bases.html">Bases</a>
+    <a href="news.html">News</a>
+    <a href="cards.html">Cards</a>
+    <a href="quiz.html">Quiz</a>
+  </nav>
+</div>
+
+<div id="wrapper">
+  <div id="content-area">
+    <div id="main-col">
+      <div style="margin-bottom:10px; font-size:11px; color:#555;">
+        <a href="aircraft.html">&larr; Back to Aircraft Directory</a>
+      </div>
+      <div id="detail-content">
+        <p style="color:#555; font-family:monospace;">Loading...</p>
+      </div>
+    </div>
+
+    <div id="side-col">
+      <div class="box">
+        <div class="box-header">Performance Ratings</div>
+        <div class="box-body" id="stat-bars"></div>
+      </div>
+      <div class="box">
+        <div class="box-header">Weapons Load</div>
+        <div class="box-body">
+          <ul class="sidebar-links" id="weapons-list"></ul>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-header">Related</div>
+        <div class="box-body">
+          <ul class="sidebar-links" id="related-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer">
+  &copy;2026 MILDB &bull; US Military Asset Directory &bull; All data from public sources
+</div>
+
+<script src="data.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const id = params.get('id');
+const ac = AIRCRAFT_DATA.find(a => a.id === id);
+
+if (!ac) {
+  document.getElementById('detail-content').innerHTML = '<p style="color:#c86060; font-family:monospace;">Aircraft not found.</p>';
+} else {
+  document.title = `${ac.desig} ${ac.name} — MILDB`;
+
+  const statusColor = ac.status === 'Active' ? '#6ab86a' : ac.status === 'IOC' ? '#d4a017' : '#c86060';
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-img">
+        ${ac.img ? `<img src="${ac.img}" alt="${ac.desig}">` : '&#9992;'}
+      </div>
+      <div>
+        <div class="detail-title">${ac.desig}</div>
+        <div class="detail-subtitle">${ac.name} &mdash; ${ac.manufacturer}</div>
+        <div class="detail-badges">
+          <span class="badge badge-role">${ac.role}</span>
+          <span class="badge badge-gen">${ac.gen}</span>
+          <span class="badge badge-status" style="border-color:${statusColor}; color:${statusColor};">${ac.status}</span>
+        </div>
+        <div class="spec-grid">
+          <div class="spec-row"><span class="spec-key">Branch</span><span class="spec-val">${ac.branch}</span></div>
+          <div class="spec-row"><span class="spec-key">Operator</span><span class="spec-val">${ac.operator}</span></div>
+          <div class="spec-row"><span class="spec-key">First Flight</span><span class="spec-val">${ac.first_flight}</span></div>
+          <div class="spec-row"><span class="spec-key">In Service</span><span class="spec-val">${ac.service}</span></div>
+          <div class="spec-row"><span class="spec-key">Crew</span><span class="spec-val">${ac.crew === 0 ? 'Unmanned' : ac.crew}</span></div>
+          <div class="spec-row"><span class="spec-key">Max Speed</span><span class="spec-val">Mach ${ac.speed_mach}</span></div>
+          <div class="spec-row"><span class="spec-key">Range</span><span class="spec-val">${ac.range_km.toLocaleString()} km</span></div>
+          <div class="spec-row"><span class="spec-key">Ceiling</span><span class="spec-val">${ac.ceiling_ft.toLocaleString()} ft</span></div>
+          ${ac.thrust_lbf > 0 ? `<div class="spec-row"><span class="spec-key">Thrust</span><span class="spec-val">${ac.thrust_lbf.toLocaleString()} lbf</span></div>` : ''}
+          ${ac.weight_kg > 0 ? `<div class="spec-row"><span class="spec-key">MTOW</span><span class="spec-val">${ac.weight_kg.toLocaleString()} kg</span></div>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-header">Overview</div>
+      <div class="box-body">
+        <p style="font-size:13px; line-height:1.7; color:#bbb;">${ac.desc}</p>
+      </div>
+    </div>
+  `;
+
+  // Stat bars
+  const statLabels = { speed:'Speed', stealth:'Stealth', range:'Range', payload:'Payload', agility:'Agility' };
+  const statBars = document.getElementById('stat-bars');
+  Object.entries(ac.stats).forEach(([key, val]) => {
+    const cls = val >= 70 ? 'high' : val >= 40 ? 'med' : 'low';
+    statBars.innerHTML += `
+      <div class="stat-row">
+        <span class="stat-label">${statLabels[key]}</span>
+        <div class="stat-bar-wrap"><div class="stat-bar ${cls}" style="width:${val}%"></div></div>
+        <span class="stat-val">${val}</span>
+      </div>
+    `;
+  });
+
+  // Weapons
+  const wList = document.getElementById('weapons-list');
+  if (ac.weapons.length === 0) {
+    wList.innerHTML = '<li style="color:#555; font-size:11px; padding:4px 0;">No offensive armament</li>';
+  } else {
+    ac.weapons.forEach(w => {
+      wList.innerHTML += `<li><a href="#" style="color:#aaa; cursor:default;">${w}</a></li>`;
+    });
+  }
+
+  // Related (same branch)
+  const related = AIRCRAFT_DATA.filter(a => a.id !== ac.id && a.branch.includes(ac.branch.split('/')[0])).slice(0, 5);
+  const rList = document.getElementById('related-list');
+  related.forEach(r => {
+    rList.innerHTML += `<li><a href="aircraft-detail.html?id=${r.id}"><span class="arrow">&#9658;</span> ${r.desig} ${r.name}</a></li>`;
+  });
+}
+</script>
+</body>
+</html>

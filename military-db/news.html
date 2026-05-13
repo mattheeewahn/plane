@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Defense News — MILDB</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .news-card {
+    display: flex;
+    gap: 14px;
+    border: 1px solid #2a2a2a;
+    background: #111;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    text-decoration: none;
+  }
+  .news-card:hover {
+    border-color: var(--accent);
+    text-decoration: none;
+  }
+  .news-card-thumb {
+    width: 160px;
+    min-height: 100px;
+    flex-shrink: 0;
+    background: #0a0a0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-right: 1px solid #2a2a2a;
+  }
+  .news-card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(20%);
+  }
+  .news-card-thumb .no-thumb {
+    font-size: 28px;
+    color: #2a2a2a;
+  }
+  .news-card-body {
+    padding: 10px 12px 10px 0;
+    flex: 1;
+    min-width: 0;
+  }
+  .news-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .news-card-title {
+    font-size: 14px;
+    color: #e8e8e8;
+    font-weight: bold;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .news-card:hover .news-card-title {
+    color: #d4a017;
+  }
+  .news-card-excerpt {
+    font-size: 12px;
+    color: #777;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .news-card-readmore {
+    font-size: 10px;
+    color: #555;
+    font-family: monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 8px;
+  }
+  .news-card:hover .news-card-readmore {
+    color: var(--accent2);
+  }
+  @media (max-width: 600px) {
+    .news-card { flex-direction: column; }
+    .news-card-thumb { width: 100%; height: 140px; border-right: none; border-bottom: 1px solid #2a2a2a; }
+    .news-card-body { padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="site-header">
+  <div id="header-top">
+    <div>
+      <div id="site-title">MILDB<span>US Military Asset Directory</span></div>
+    </div>
+    <div id="header-meta">
+      <strong>15</strong> Aircraft &nbsp;|&nbsp; <strong>8</strong> Naval Assets &nbsp;|&nbsp; <strong>12</strong> Bases<br>
+      Updated: May 2026 &nbsp;|&nbsp; Data: Public Sources
+    </div>
+  </div>
+  <nav id="main-nav">
+    <a href="index.html">Home</a>
+    <a href="aircraft.html">Aircraft</a>
+    <a href="naval.html">Naval</a>
+    <a href="bases.html">Bases</a>
+    <a href="news.html" class="active">News</a>
+    <a href="cards.html">Cards</a>
+    <a href="quiz.html">Quiz</a>
+  </nav>
+</div>
+
+<div id="wrapper">
+  <div id="content-area">
+    <div id="main-col">
+
+      <div class="page-title">Defense News</div>
+
+      <p class="section-intro">
+        US military aviation and defense news. Click any article to read the full report.
+        Items cover procurement decisions, operational milestones, and program updates.
+      </p>
+
+      <div class="filter-tabs" id="tag-tabs">
+        <button class="active" onclick="setTag('ALL', this)">All</button>
+        <button onclick="setTag('usaf', this)">USAF</button>
+        <button onclick="setTag('usn', this)">USN</button>
+        <button onclick="setTag('usmc', this)">USMC</button>
+        <button onclick="setTag('intel', this)">Intel</button>
+        <button onclick="setTag('news', this)">General</button>
+      </div>
+
+      <div id="news-container"></div>
+
+    </div>
+
+    <div id="side-col">
+      <div class="box">
+        <div class="box-header">By Category</div>
+        <div class="box-body">
+          <div class="sidebar-stat"><span class="s-label">USAF</span><span class="s-val" id="cnt-usaf">—</span></div>
+          <div class="sidebar-stat"><span class="s-label">USN</span><span class="s-val" id="cnt-usn">—</span></div>
+          <div class="sidebar-stat"><span class="s-label">USMC</span><span class="s-val" id="cnt-usmc">—</span></div>
+          <div class="sidebar-stat"><span class="s-label">Intel</span><span class="s-val" id="cnt-intel">—</span></div>
+          <div class="sidebar-stat"><span class="s-label">General</span><span class="s-val" id="cnt-news">—</span></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-header">Navigation</div>
+        <div class="box-body">
+          <ul class="sidebar-links">
+            <li><a href="index.html"><span class="arrow">&#9658;</span> Home</a></li>
+            <li><a href="aircraft.html"><span class="arrow">&#9658;</span> Aircraft Directory</a></li>
+            <li><a href="naval.html"><span class="arrow">&#9658;</span> Naval Assets</a></li>
+            <li><a href="bases.html"><span class="arrow">&#9658;</span> US Bases</a></li>
+          </ul>
+        </div>
+      </div>
+      <div id="admin-link-box" style="display:none;">
+        <div class="box">
+          <div class="box-header">Admin</div>
+          <div class="box-body">
+            <ul class="sidebar-links">
+              <li><a href="admin.html"><span class="arrow">&#9658;</span> Manage News</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer">
+  &copy;2026 MILDB &bull; US Military Asset Directory &bull; All data from public sources
+</div>
+
+<script src="data.js"></script>
+<script>
+let currentTag = 'ALL';
+
+// Show admin link if logged in
+if (sessionStorage.getItem('mildb_admin') === '1') {
+  document.getElementById('admin-link-box').style.display = 'block';
+}
+
+function setTag(t, el) {
+  currentTag = t;
+  document.querySelectorAll('#tag-tabs button').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function getExcerpt(content) {
+  if (!content) return '';
+  const first = content.split('\n')[0];
+  return first.length > 160 ? first.slice(0, 160) + '…' : first;
+}
+
+function render() {
+  const data = NEWS_DATA.filter(n => currentTag === 'ALL' || n.tag === currentTag);
+  const container = document.getElementById('news-container');
+  container.innerHTML = '';
+
+  if (data.length === 0) {
+    container.innerHTML = '<p style="color:#555; font-family:monospace; padding:10px;">No items in this category.</p>';
+    return;
+  }
+
+  data.forEach(n => {
+    const excerpt = getExcerpt(n.content || n.body || '');
+    const thumbSrc = n.thumb || n.img || '';
+
+    const a = document.createElement('a');
+    a.href = `news-detail.html?id=${n.id}`;
+    a.className = 'news-card';
+    a.id = `news-${n.id}`;
+    a.innerHTML = `
+      <div class="news-card-thumb">
+        ${thumbSrc
+          ? `<img src="${thumbSrc}" alt="${n.title}">`
+          : `<span class="no-thumb">&#9992;</span>`}
+      </div>
+      <div class="news-card-body">
+        <div class="news-card-meta">
+          <span class="news-tag tag-${n.tag}">${n.tag.toUpperCase()}</span>
+          <span style="color:#555; font-size:10px; font-family:monospace;">${n.date}</span>
+        </div>
+        <div class="news-card-title">${n.title}</div>
+        <div class="news-card-excerpt">${excerpt}</div>
+        <div class="news-card-readmore">Read full article &rarr;</div>
+      </div>
+    `;
+    container.appendChild(a);
+  });
+}
+
+// Counts
+function updateCounts() {
+  ['usaf','usn','usmc','intel','news'].forEach(tag => {
+    const el = document.getElementById(`cnt-${tag}`);
+    if (el) el.textContent = NEWS_DATA.filter(n => n.tag === tag).length;
+  });
+}
+
+// Check hash for direct link
+const hash = window.location.hash;
+if (hash) {
+  setTimeout(() => {
+    const el = document.getElementById(hash.slice(1));
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }, 150);
+}
+
+updateCounts();
+render();
+</script>
+</body>
+</html>

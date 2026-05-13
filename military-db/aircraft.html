@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aircraft Directory — MILDB</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="site-header">
+  <div id="header-top">
+    <div>
+      <div id="site-title">MILDB<span>US Military Asset Directory</span></div>
+    </div>
+    <div id="header-meta">
+      <strong>15</strong> Aircraft &nbsp;|&nbsp; <strong>8</strong> Naval Assets &nbsp;|&nbsp; <strong>12</strong> Bases<br>
+      Updated: May 2026 &nbsp;|&nbsp; Data: Public Sources
+    </div>
+  </div>
+  <nav id="main-nav">
+    <a href="index.html">Home</a>
+    <a href="aircraft.html" class="active">Aircraft</a>
+    <a href="naval.html">Naval</a>
+    <a href="bases.html">Bases</a>
+    <a href="news.html">News</a>
+    <a href="cards.html">Cards</a>
+    <a href="quiz.html">Quiz</a>
+  </nav>
+</div>
+
+<div id="wrapper">
+  <div id="content-area">
+    <div id="main-col">
+
+      <div class="page-title">Aircraft Directory</div>
+
+      <p class="section-intro">
+        US military fixed-wing aircraft currently in active service or recently entering service.
+        Includes fighters, bombers, attack aircraft, electronic warfare platforms, and unmanned systems.
+        Specifications are approximate and based on publicly available data.
+      </p>
+
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="Search by designation, name, or role...">
+        <button onclick="filterAircraft()">Search</button>
+      </div>
+
+      <div class="filter-tabs" id="branch-tabs">
+        <button class="active" onclick="setBranch('ALL', this)">All</button>
+        <button onclick="setBranch('USAF', this)">USAF</button>
+        <button onclick="setBranch('USN', this)">USN</button>
+        <button onclick="setBranch('USMC', this)">USMC</button>
+      </div>
+
+      <div class="filter-tabs" id="role-tabs">
+        <button class="active" onclick="setRole('ALL', this)">All Roles</button>
+        <button onclick="setRole('Fighter', this)">Fighter</button>
+        <button onclick="setRole('Bomber', this)">Bomber</button>
+        <button onclick="setRole('Attack', this)">Attack</button>
+        <button onclick="setRole('ISR', this)">ISR/EW</button>
+      </div>
+
+      <div class="box">
+        <div class="box-header">
+          Aircraft <span class="count" id="ac-count"></span>
+        </div>
+        <div class="box-body">
+          <div class="aircraft-grid" id="aircraft-grid"></div>
+        </div>
+      </div>
+
+      <!-- TABLE VIEW -->
+      <div class="box">
+        <div class="box-header">Specifications Table</div>
+        <div class="box-body" style="overflow-x:auto;">
+          <table class="data-table" id="aircraft-table">
+            <thead>
+              <tr>
+                <th>Desig.</th>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Branch</th>
+                <th>Gen</th>
+                <th>Speed</th>
+                <th>Range</th>
+                <th>Service</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="aircraft-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="side-col">
+      <div class="box">
+        <div class="box-header">Generation Breakdown</div>
+        <div class="box-body">
+          <div class="sidebar-stat"><span class="s-label">6th Gen</span><span class="s-val">1</span></div>
+          <div class="sidebar-stat"><span class="s-label">5th Gen</span><span class="s-val">4</span></div>
+          <div class="sidebar-stat"><span class="s-label">4.5th Gen</span><span class="s-val">2</span></div>
+          <div class="sidebar-stat"><span class="s-label">4th Gen</span><span class="s-val">8</span></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-header">By Branch</div>
+        <div class="box-body">
+          <div class="sidebar-stat"><span class="s-label">USAF</span><span class="s-val" id="cnt-usaf">—</span></div>
+          <div class="sidebar-stat"><span class="s-label">USN</span><span class="s-val" id="cnt-usn">—</span></div>
+          <div class="sidebar-stat"><span class="s-label">USMC</span><span class="s-val" id="cnt-usmc">—</span></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-header">Navigation</div>
+        <div class="box-body">
+          <ul class="sidebar-links">
+            <li><a href="index.html"><span class="arrow">&#9658;</span> Home</a></li>
+            <li><a href="naval.html"><span class="arrow">&#9658;</span> Naval Assets</a></li>
+            <li><a href="bases.html"><span class="arrow">&#9658;</span> US Bases</a></li>
+            <li><a href="cards.html"><span class="arrow">&#9658;</span> Trading Cards</a></li>
+            <li><a href="quiz.html"><span class="arrow">&#9658;</span> Quiz</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer">
+  &copy;2026 MILDB &bull; US Military Asset Directory &bull; All data from public sources
+</div>
+
+<script src="data.js"></script>
+<script>
+let currentBranch = 'ALL';
+let currentRole = 'ALL';
+let currentSearch = '';
+
+function getFiltered() {
+  return AIRCRAFT_DATA.filter(ac => {
+    const branchMatch = currentBranch === 'ALL' || ac.branch.includes(currentBranch);
+    const roleMatch = currentRole === 'ALL' ||
+      (currentRole === 'Fighter' && ac.role.toLowerCase().includes('fighter')) ||
+      (currentRole === 'Bomber' && ac.role.toLowerCase().includes('bomber')) ||
+      (currentRole === 'Attack' && (ac.role.toLowerCase().includes('attack') || ac.role.toLowerCase().includes('support') || ac.role.toLowerCase().includes('gunship'))) ||
+      (currentRole === 'ISR' && (ac.role.toLowerCase().includes('isr') || ac.role.toLowerCase().includes('electronic') || ac.role.toLowerCase().includes('warning') || ac.role.toLowerCase().includes('ucav')));
+    const searchMatch = currentSearch === '' ||
+      ac.desig.toLowerCase().includes(currentSearch) ||
+      ac.name.toLowerCase().includes(currentSearch) ||
+      ac.role.toLowerCase().includes(currentSearch);
+    return branchMatch && roleMatch && searchMatch;
+  });
+}
+
+function setBranch(b, el) {
+  currentBranch = b;
+  document.querySelectorAll('#branch-tabs button').forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function setRole(r, el) {
+  currentRole = r;
+  document.querySelectorAll('#role-tabs button').forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function filterAircraft() {
+  currentSearch = document.getElementById('search-input').value.toLowerCase().trim();
+  render();
+}
+
+document.getElementById('search-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') filterAircraft();
+});
+
+function render() {
+  const data = getFiltered();
+  document.getElementById('ac-count').textContent = `(${data.length})`;
+
+  const grid = document.getElementById('aircraft-grid');
+  grid.innerHTML = '';
+  data.forEach(ac => {
+    const a = document.createElement('a');
+    a.href = `aircraft-detail.html?id=${ac.id}`;
+    a.className = 'aircraft-card';
+    a.innerHTML = `
+      <div class="card-img">
+        ${ac.img ? `<img src="${ac.img}" alt="${ac.desig}">` : `<span class="no-img">&#9992;</span>`}
+      </div>
+      <div class="card-info">
+        <div class="card-desig">${ac.desig}</div>
+        <div class="card-name">${ac.name}</div>
+        <div class="card-role">${ac.role}</div>
+      </div>
+    `;
+    grid.appendChild(a);
+  });
+
+  const tbody = document.getElementById('aircraft-tbody');
+  tbody.innerHTML = '';
+  data.forEach(ac => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><a href="aircraft-detail.html?id=${ac.id}" class="mono">${ac.desig}</a></td>
+      <td>${ac.name}</td>
+      <td>${ac.role}</td>
+      <td>${ac.branch}</td>
+      <td>${ac.gen}</td>
+      <td class="mono">Mach ${ac.speed_mach}</td>
+      <td class="mono">${ac.range_km.toLocaleString()} km</td>
+      <td class="mono">${ac.service}</td>
+      <td><span style="color:${ac.status==='Active'?'#6ab86a':ac.status==='IOC'?'#d4a017':'#c86060'}">${ac.status}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Branch counts
+document.getElementById('cnt-usaf').textContent = AIRCRAFT_DATA.filter(a => a.branch.includes('USAF')).length;
+document.getElementById('cnt-usn').textContent = AIRCRAFT_DATA.filter(a => a.branch.includes('USN')).length;
+document.getElementById('cnt-usmc').textContent = AIRCRAFT_DATA.filter(a => a.branch.includes('USMC')).length;
+
+// Check URL param
+const urlParams = new URLSearchParams(window.location.search);
+const branchParam = urlParams.get('branch');
+if (branchParam) {
+  currentBranch = branchParam;
+  document.querySelectorAll('#branch-tabs button').forEach(btn => {
+    if (btn.textContent === branchParam) btn.classList.add('active');
+    else btn.classList.remove('active');
+  });
+}
+
+render();
+</script>
+</body>
+</html>

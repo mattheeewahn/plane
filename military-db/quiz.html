@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recognition Quiz — MILDB</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="site-header">
+  <div id="header-top">
+    <div>
+      <div id="site-title">MILDB<span>US Military Asset Directory</span></div>
+    </div>
+    <div id="header-meta">
+      <strong>15</strong> Aircraft &nbsp;|&nbsp; <strong>8</strong> Naval Assets &nbsp;|&nbsp; <strong>12</strong> Bases<br>
+      Updated: May 2026 &nbsp;|&nbsp; Data: Public Sources
+    </div>
+  </div>
+  <nav id="main-nav">
+    <a href="index.html">Home</a>
+    <a href="aircraft.html">Aircraft</a>
+    <a href="naval.html">Naval</a>
+    <a href="bases.html">Bases</a>
+    <a href="news.html">News</a>
+    <a href="cards.html">Cards</a>
+    <a href="quiz.html" class="active">Quiz</a>
+  </nav>
+</div>
+
+<div id="wrapper">
+  <div id="content-area">
+    <div id="main-col">
+
+      <div class="page-title">Military Aviation Quiz</div>
+
+      <p class="section-intro">
+        Test your knowledge of US military aircraft, naval assets, and installations.
+        Questions cover specifications, history, and operational details.
+        All answers are based on publicly available information.
+      </p>
+
+      <!-- START SCREEN -->
+      <div id="start-screen" class="box">
+        <div class="box-header">Quiz Settings</div>
+        <div class="box-body">
+          <div style="margin-bottom:14px;">
+            <div style="font-family:monospace; font-size:11px; color:#777; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Number of Questions</div>
+            <div class="filter-tabs" id="q-count-tabs">
+              <button class="active" data-count="5" onclick="setCount(5, this)">5</button>
+              <button data-count="10" onclick="setCount(10, this)">10</button>
+              <button data-count="12" onclick="setCount(12, this)">All (12)</button>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <div style="font-family:monospace; font-size:11px; color:#777; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Difficulty</div>
+            <div class="filter-tabs" id="diff-tabs">
+              <button class="active" data-diff="normal" onclick="setDiff('normal', this)">Normal</button>
+              <button data-diff="hard" onclick="setDiff('hard', this)">Hard (no hints)</button>
+            </div>
+          </div>
+          <button class="btn" onclick="startQuiz()">Start Quiz</button>
+        </div>
+      </div>
+
+      <!-- QUIZ SCREEN -->
+      <div id="quiz-screen" style="display:none;">
+        <div class="box">
+          <div class="box-header">
+            <span id="q-header">Question 1 / 5</span>
+            <span class="quiz-score" id="score-display" style="font-size:11px;"></span>
+          </div>
+          <div class="box-body">
+            <div class="quiz-wrap">
+              <div class="quiz-question" id="question-text"></div>
+              <ul class="quiz-options" id="options-list"></ul>
+              <div id="result-box" style="display:none;"></div>
+              <div id="fact-box" style="display:none; font-size:11px; color:#777; padding:8px 10px; border-left:2px solid #333; margin-bottom:10px; font-family:monospace;"></div>
+              <button class="btn" id="next-btn" style="display:none;" onclick="nextQuestion()">Next Question &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS SCREEN -->
+      <div id="results-screen" style="display:none;">
+        <div class="box">
+          <div class="box-header">Quiz Complete</div>
+          <div class="box-body">
+            <div style="font-family:monospace; margin-bottom:16px;">
+              <div style="font-size:28px; color:#d4a017; font-weight:bold; margin-bottom:4px;" id="final-score"></div>
+              <div style="font-size:12px; color:#666;" id="final-grade"></div>
+            </div>
+            <div id="results-breakdown" style="margin-bottom:16px;"></div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn" onclick="restartQuiz()">Try Again</button>
+              <a href="aircraft.html" class="btn-outline" style="padding:7px 16px; display:inline-block;">Aircraft Directory</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="side-col">
+      <div class="box">
+        <div class="box-header">Quiz Stats</div>
+        <div class="box-body">
+          <div class="sidebar-stat"><span class="s-label">Total Questions</span><span class="s-val">12</span></div>
+          <div class="sidebar-stat"><span class="s-label">Topics</span><span class="s-val">Aircraft / Naval</span></div>
+          <div class="sidebar-stat"><span class="s-label">Best Score</span><span class="s-val" id="best-score">—</span></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-header">Study Resources</div>
+        <div class="box-body">
+          <ul class="sidebar-links">
+            <li><a href="aircraft.html"><span class="arrow">&#9658;</span> Aircraft Directory</a></li>
+            <li><a href="naval.html"><span class="arrow">&#9658;</span> Naval Assets</a></li>
+            <li><a href="cards.html"><span class="arrow">&#9658;</span> Trading Cards</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer">
+  &copy;2026 MILDB &bull; US Military Asset Directory &bull; All data from public sources
+</div>
+
+<script src="data.js"></script>
+<script>
+let quizQuestions = [];
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let qCount = 5;
+let difficulty = 'normal';
+let results = [];
+
+function setCount(n, el) {
+  qCount = n;
+  document.querySelectorAll('#q-count-tabs button').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setDiff(d, el) {
+  difficulty = d;
+  document.querySelectorAll('#diff-tabs button').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  quizQuestions = shuffle(QUIZ_DATA).slice(0, qCount);
+  currentQ = 0;
+  score = 0;
+  results = [];
+  answered = false;
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizQuestions[currentQ];
+  answered = false;
+
+  document.getElementById('q-header').textContent = `Question ${currentQ + 1} / ${quizQuestions.length}`;
+  document.getElementById('score-display').textContent = `Score: ${score} / ${currentQ}`;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('result-box').style.display = 'none';
+  document.getElementById('fact-box').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const optList = document.getElementById('options-list');
+  optList.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.textContent = `${String.fromCharCode(65+i)}. ${opt}`;
+    btn.addEventListener('click', () => selectAnswer(i, btn));
+    li.appendChild(btn);
+    optList.appendChild(li);
+  });
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+
+  const q = quizQuestions[currentQ];
+  const correct = idx === q.ans;
+  if (correct) score++;
+
+  // Style buttons
+  document.querySelectorAll('#options-list button').forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    else if (i === idx && !correct) b.classList.add('wrong');
+  });
+
+  // Result
+  const resultBox = document.getElementById('result-box');
+  resultBox.style.display = 'block';
+  resultBox.className = `quiz-result ${correct ? 'correct' : 'wrong'}`;
+  resultBox.textContent = correct ? 'Correct.' : `Incorrect. The answer is: ${q.opts[q.ans]}`;
+
+  // Fact (normal mode only)
+  if (difficulty === 'normal') {
+    const factBox = document.getElementById('fact-box');
+    factBox.style.display = 'block';
+    factBox.textContent = q.fact;
+  }
+
+  results.push({ q: q.q, correct, selected: q.opts[idx], answer: q.opts[q.ans] });
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'inline-block';
+  if (currentQ === quizQuestions.length - 1) {
+    nextBtn.textContent = 'See Results';
+  } else {
+    nextBtn.textContent = 'Next Question \u2192';
+  }
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= quizQuestions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'block';
+
+  const pct = Math.round((score / quizQuestions.length) * 100);
+  document.getElementById('final-score').textContent = `${score} / ${quizQuestions.length} (${pct}%)`;
+
+  let grade, gradeColor;
+  if (pct >= 90) { grade = 'Outstanding — Expert level knowledge.'; gradeColor = '#6ab86a'; }
+  else if (pct >= 75) { grade = 'Good — Above average knowledge.'; gradeColor = '#d4a017'; }
+  else if (pct >= 50) { grade = 'Average — Review the aircraft directory.'; gradeColor = '#c8a060'; }
+  else { grade = 'Below average — Study the directory and try again.'; gradeColor = '#c86060'; }
+
+  document.getElementById('final-grade').style.color = gradeColor;
+  document.getElementById('final-grade').textContent = grade;
+
+  // Save best score
+  const prev = parseInt(localStorage.getItem('mildb_best') || '0');
+  if (score > prev) {
+    localStorage.setItem('mildb_best', score);
+    document.getElementById('best-score').textContent = `${score} / ${quizQuestions.length}`;
+  }
+
+  // Breakdown
+  const breakdown = document.getElementById('results-breakdown');
+  breakdown.innerHTML = '<div style="font-family:monospace; font-size:11px; color:#555; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Question Review</div>';
+  results.forEach((r, i) => {
+    const color = r.correct ? '#4a7c3f' : '#7c2a2a';
+    const icon = r.correct ? '&#10003;' : '&#10007;';
+    breakdown.innerHTML += `
+      <div style="border-left:2px solid ${color}; padding:6px 10px; margin-bottom:6px; background:#0d0d0d; font-size:11px;">
+        <span style="color:${color}; margin-right:6px;">${icon}</span>
+        <span style="color:#aaa;">${r.q}</span>
+        ${!r.correct ? `<div style="color:#555; margin-top:3px; font-family:monospace; font-size:10px;">Your answer: ${r.selected} &nbsp;|&nbsp; Correct: ${r.answer}</div>` : ''}
+      </div>
+    `;
+  });
+}
+
+function restartQuiz() {
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+}
+
+// Load best score
+const best = localStorage.getItem('mildb_best');
+if (best) document.getElementById('best-score').textContent = best;
+</script>
+</body>
+</html>

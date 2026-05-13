@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Cards — MILDB</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .rarity-S  { border-color: #8a2be2 !important; }
+  .rarity-S .tcard-top { background: #8a2be2 !important; }
+  .rarity-A  { border-color: #c8a000 !important; }
+  .rarity-A .tcard-top { background: #c8a000 !important; }
+  .rarity-B  { border-color: #4a8ab8 !important; }
+  .rarity-B .tcard-top { background: #4a8ab8 !important; }
+  .rarity-C  { border-color: #4a7c3f !important; }
+  .rarity-C .tcard-top { background: #4a7c3f !important; }
+
+  .tcard-flip-wrap {
+    perspective: 800px;
+    width: 180px;
+    height: 280px;
+  }
+  .tcard-flip {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    cursor: pointer;
+  }
+  .tcard-flip.flipped {
+    transform: rotateY(180deg);
+  }
+  .tcard-front, .tcard-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .tcard-back {
+    transform: rotateY(180deg);
+    background: #0a0a0a;
+    border: 2px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    font-family: monospace;
+    font-size: 11px;
+    color: #888;
+    text-align: center;
+  }
+  .tcard-back .back-desig {
+    font-size: 16px;
+    color: #d4a017;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .tcard-back .back-stat {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 3px 0;
+    border-bottom: 1px solid #1a1a1a;
+    font-size: 10px;
+  }
+  .tcard-back .back-stat .bval { color: #d4a017; }
+  .tcard-back .flip-hint {
+    margin-top: 10px;
+    font-size: 9px;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div id="site-header">
+  <div id="header-top">
+    <div>
+      <div id="site-title">MILDB<span>US Military Asset Directory</span></div>
+    </div>
+    <div id="header-meta">
+      <strong>15</strong> Aircraft &nbsp;|&nbsp; <strong>8</strong> Naval Assets &nbsp;|&nbsp; <strong>12</strong> Bases<br>
+      Updated: May 2026 &nbsp;|&nbsp; Data: Public Sources
+    </div>
+  </div>
+  <nav id="main-nav">
+    <a href="index.html">Home</a>
+    <a href="aircraft.html">Aircraft</a>
+    <a href="naval.html">Naval</a>
+    <a href="bases.html">Bases</a>
+    <a href="news.html">News</a>
+    <a href="cards.html" class="active">Cards</a>
+    <a href="quiz.html">Quiz</a>
+  </nav>
+</div>
+
+<div id="wrapper">
+  <div id="content-area">
+    <div id="main-col">
+
+      <div class="page-title">Aircraft Trading Cards</div>
+
+      <p class="section-intro">
+        Collectible-style reference cards for US military aircraft.
+        Click any card to flip it and see full performance stats.
+        Rarity is assigned based on production numbers and operational significance.
+      </p>
+
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px; font-size:11px; font-family:monospace; flex-wrap:wrap;">
+        <span style="color:#555;">RARITY:</span>
+        <span style="color:#8a2be2; border:1px solid #8a2be2; padding:1px 6px;">S — Legendary</span>
+        <span style="color:#c8a000; border:1px solid #c8a000; padding:1px 6px;">A — Rare</span>
+        <span style="color:#4a8ab8; border:1px solid #4a8ab8; padding:1px 6px;">B — Uncommon</span>
+        <span style="color:#4a7c3f; border:1px solid #4a7c3f; padding:1px 6px;">C — Common</span>
+      </div>
+
+      <div class="filter-tabs" id="branch-tabs">
+        <button class="active" onclick="setBranch('ALL', this)">All</button>
+        <button onclick="setBranch('USAF', this)">USAF</button>
+        <button onclick="setBranch('USN', this)">USN</button>
+        <button onclick="setBranch('USMC', this)">USMC</button>
+      </div>
+
+      <div class="tcard-wrap" id="cards-container"></div>
+
+    </div>
+
+    <div id="side-col">
+      <div class="box">
+        <div class="box-header">Rarity Guide</div>
+        <div class="box-body" style="font-size:11px; color:#666; line-height:1.8; font-family:monospace;">
+          <div><span style="color:#8a2be2;">S</span> — &lt;200 produced / unique capability</div>
+          <div><span style="color:#c8a000;">A</span> — Limited production / high-value</div>
+          <div><span style="color:#4a8ab8;">B</span> — Moderate fleet size</div>
+          <div><span style="color:#4a7c3f;">C</span> — Large fleet / widely operated</div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-header">How to Use</div>
+        <div class="box-body" style="font-size:11px; color:#666; line-height:1.7;">
+          Click any card to flip it and reveal performance statistics.
+          Click again to flip back.
+          Cards link to the full aircraft detail page.
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-header">Navigation</div>
+        <div class="box-body">
+          <ul class="sidebar-links">
+            <li><a href="aircraft.html"><span class="arrow">&#9658;</span> Aircraft Directory</a></li>
+            <li><a href="quiz.html"><span class="arrow">&#9658;</span> Recognition Quiz</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer">
+  &copy;2026 MILDB &bull; US Military Asset Directory &bull; All data from public sources
+</div>
+
+<script src="data.js"></script>
+<script>
+let currentBranch = 'ALL';
+
+function getRarity(ac) {
+  const s = ac.stats;
+  const avg = (s.speed + s.stealth + s.range + s.payload + s.agility) / 5;
+  if (ac.id === 'f22' || ac.id === 'b2' || ac.id === 'b21') return 'S';
+  if (avg >= 65 || ac.gen === '5th Gen' || ac.gen === '6th Gen') return 'A';
+  if (avg >= 45) return 'B';
+  return 'C';
+}
+
+function setBranch(b, el) {
+  currentBranch = b;
+  document.querySelectorAll('#branch-tabs button').forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render() {
+  const data = AIRCRAFT_DATA.filter(ac =>
+    currentBranch === 'ALL' || ac.branch.includes(currentBranch)
+  );
+
+  const container = document.getElementById('cards-container');
+  container.innerHTML = '';
+
+  data.forEach(ac => {
+    const rarity = getRarity(ac);
+    const statLabels = { speed:'SPD', stealth:'STL', range:'RNG', payload:'PLD', agility:'AGL' };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'tcard-flip-wrap';
+
+    const flip = document.createElement('div');
+    flip.className = `tcard-flip`;
+    flip.addEventListener('click', () => flip.classList.toggle('flipped'));
+
+    // Front
+    const front = document.createElement('div');
+    front.className = `tcard-front tcard rarity-${rarity}`;
+    front.innerHTML = `
+      <div class="tcard-top">
+        <span class="tcard-branch">${ac.branch}</span>
+        <span class="tcard-rarity">${rarity}</span>
+      </div>
+      <div class="tcard-img">&#9992;</div>
+      <div class="tcard-desig">${ac.desig}</div>
+      <div class="tcard-name">${ac.name}</div>
+      <div class="tcard-stats">
+        <div class="tcard-stat-row"><span>Role</span><span class="val" style="font-size:8px; max-width:90px; text-align:right;">${ac.role.length > 20 ? ac.role.slice(0,20)+'…' : ac.role}</span></div>
+        <div class="tcard-stat-row"><span>Gen</span><span class="val">${ac.gen}</span></div>
+        <div class="tcard-stat-row"><span>Speed</span><span class="val">Mach ${ac.speed_mach}</span></div>
+        <div class="tcard-stat-row"><span>Service</span><span class="val">${ac.service}</span></div>
+      </div>
+      <div class="tcard-bottom">Click to flip</div>
+    `;
+
+    // Back
+    const back = document.createElement('div');
+    back.className = 'tcard-back';
+    back.innerHTML = `
+      <div class="back-desig">${ac.desig}</div>
+      <div style="font-size:9px; color:#555; margin-bottom:10px; text-transform:uppercase; letter-spacing:1px;">${ac.name}</div>
+      ${Object.entries(ac.stats).map(([k,v]) => `
+        <div class="back-stat">
+          <span>${statLabels[k]}</span>
+          <div style="flex:1; margin:0 6px; background:#1a1a1a; height:6px; position:relative; top:2px;">
+            <div style="width:${v}%; height:100%; background:${v>=70?'#4a7c3f':v>=40?'#7c6a1a':'#7c2a2a'};"></div>
+          </div>
+          <span class="bval">${v}</span>
+        </div>
+      `).join('')}
+      <div style="margin-top:10px; width:100%;">
+        <a href="aircraft-detail.html?id=${ac.id}" style="font-size:9px; color:#b8860b; text-transform:uppercase; letter-spacing:1px;">View Full Entry &rarr;</a>
+      </div>
+      <div class="flip-hint">Click to flip back</div>
+    `;
+
+    flip.appendChild(front);
+    flip.appendChild(back);
+    wrap.appendChild(flip);
+    container.appendChild(wrap);
+  });
+}
+
+render();
+</script>
+</body>
+</html>

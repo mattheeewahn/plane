@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — MILDB</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #080808;
+  }
+  .login-wrap {
+    width: 340px;
+  }
+  .login-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .login-header .logo {
+    font-family: monospace;
+    font-size: 24px;
+    font-weight: bold;
+    color: #d4a017;
+    letter-spacing: 3px;
+  }
+  .login-header .sub {
+    font-family: monospace;
+    font-size: 10px;
+    color: #444;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-top: 4px;
+  }
+  .login-box {
+    background: #0d0d0d;
+    border: 1px solid #2a2a2a;
+  }
+  .login-box-header {
+    background: #111;
+    border-bottom: 1px solid #2a2a2a;
+    padding: 8px 14px;
+    font-family: monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #b8860b;
+  }
+  .login-box-body {
+    padding: 20px;
+  }
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group label {
+    display: block;
+    font-family: monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #666;
+    margin-bottom: 5px;
+  }
+  .form-group input {
+    width: 100%;
+    background: #0a0a0a;
+    border: 1px solid #2a2a2a;
+    color: #e8e8e8;
+    padding: 8px 10px;
+    font-family: monospace;
+    font-size: 13px;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .form-group input:focus {
+    border-color: #b8860b;
+  }
+  .login-btn {
+    width: 100%;
+    background: #b8860b;
+    border: none;
+    color: #000;
+    padding: 9px;
+    font-family: monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 4px;
+  }
+  .login-btn:hover {
+    background: #d4a017;
+  }
+  .login-error {
+    background: #1f0d0d;
+    border: 1px solid #7c2a2a;
+    color: #c86060;
+    padding: 7px 10px;
+    font-family: monospace;
+    font-size: 11px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .login-footer {
+    text-align: center;
+    margin-top: 16px;
+    font-family: monospace;
+    font-size: 10px;
+    color: #333;
+  }
+  .login-footer a {
+    color: #555;
+  }
+</style>
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-header">
+    <div class="logo">MILDB</div>
+    <div class="sub">Administrator Access</div>
+  </div>
+
+  <div class="login-box">
+    <div class="login-box-header">Restricted Access</div>
+    <div class="login-box-body">
+      <div class="login-error" id="login-error">Incorrect username or password.</div>
+      <form id="login-form" onsubmit="doLogin(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="username" autocomplete="username" placeholder="admin">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <button type="submit" class="login-btn">Authenticate</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="login-footer">
+    <a href="index.html">&larr; Return to MILDB</a><br><br>
+    Unauthorized access is prohibited.
+  </div>
+</div>
+
+<script>
+// Credentials stored in localStorage so admin can change them later.
+// Default: admin / mildb2026
+function getCredentials() {
+  const saved = localStorage.getItem('mildb_credentials');
+  if (saved) {
+    try { return JSON.parse(saved); } catch(e) {}
+  }
+  return { username: 'admin', password: 'mildb2026' };
+}
+
+function doLogin(e) {
+  e.preventDefault();
+  const creds = getCredentials();
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+
+  if (u === creds.username && p === creds.password) {
+    sessionStorage.setItem('mildb_admin', '1');
+    const redirect = new URLSearchParams(window.location.search).get('from') || 'admin.html';
+    window.location.href = redirect;
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('password').value = '';
+    document.getElementById('password').focus();
+  }
+}
+
+// Already logged in?
+if (sessionStorage.getItem('mildb_admin') === '1') {
+  window.location.href = 'admin.html';
+}
+</script>
+</body>
+</html>

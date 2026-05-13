@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — MILDB</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .admin-nav {
+    display: flex;
+    background: #050505;
+    border-bottom: 1px solid #2a2a2a;
+    flex-wrap: wrap;
+  }
+  .admin-nav button {
+    background: none;
+    border: none;
+    border-right: 1px solid #1e1e1e;
+    color: #777;
+    padding: 8px 16px;
+    font-family: monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+  .admin-nav button.active, .admin-nav button:hover {
+    background: #b8860b;
+    color: #000;
+  }
+  .admin-bar {
+    background: #0a0a0a;
+    border-bottom: 2px solid #b8860b;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: monospace;
+    font-size: 11px;
+    color: #b8860b;
+  }
+  .admin-bar .logout-btn {
+    background: none;
+    border: 1px solid #555;
+    color: #777;
+    padding: 3px 10px;
+    font-family: monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+  .admin-bar .logout-btn:hover {
+    border-color: #c86060;
+    color: #c86060;
+  }
+
+  /* Form styles */
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group label {
+    display: block;
+    font-family: monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #666;
+    margin-bottom: 5px;
+  }
+  .form-group input[type="text"],
+  .form-group input[type="date"],
+  .form-group input[type="url"],
+  .form-group input[type="password"],
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: #0a0a0a;
+    border: 1px solid #2a2a2a;
+    color: #e8e8e8;
+    padding: 7px 10px;
+    font-family: monospace;
+    font-size: 12px;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: #b8860b;
+  }
+  .form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.6;
+  }
+  .form-group select option {
+    background: #111;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-hint {
+    font-size: 10px;
+    color: #444;
+    font-family: monospace;
+    margin-top: 3px;
+  }
+
+  /* News list in admin */
+  .admin-news-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #2a2a2a;
+    background: #0d0d0d;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+  .admin-news-item:hover {
+    border-color: #3a3a3a;
+  }
+  .admin-news-item .item-thumb {
+    width: 60px;
+    height: 40px;
+    background: #111;
+    border: 1px solid #2a2a2a;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #2a2a2a;
+  }
+  .admin-news-item .item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .admin-news-item .item-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .admin-news-item .item-title {
+    font-size: 12px;
+    color: #ccc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .admin-news-item .item-meta {
+    font-size: 10px;
+    color: #555;
+    font-family: monospace;
+    margin-top: 2px;
+  }
+  .admin-news-item .item-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .item-btn {
+    background: none;
+    border: 1px solid #3a3a3a;
+    color: #888;
+    padding: 3px 8px;
+    font-family: monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+  .item-btn:hover { border-color: #b8860b; color: #d4a017; }
+  .item-btn.del:hover { border-color: #7c2a2a; color: #c86060; }
+
+  /* Naval image list */
+  .naval-img-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #2a2a2a;
+    background: #0d0d0d;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+  .naval-img-item .ship-thumb {
+    width: 80px;
+    height: 50px;
+    background: #111;
+    border: 1px solid #2a2a2a;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #2a2a2a;
+  }
+  .naval-img-item .ship-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Alert */
+  .alert {
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 11px;
+    margin-bottom: 12px;
+    border: 1px solid;
+    display: none;
+  }
+  .alert.success { background: #0d1f0d; border-color: #4a7c3f; color: #8fd88f; }
+  .alert.error   { background: #1f0d0d; border-color: #7c2a2a; color: #d88f8f; }
+
+  /* Tabs */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Image preview */
+  .img-preview {
+    margin-top: 6px;
+    max-width: 100%;
+    max-height: 160px;
+    border: 1px solid #2a2a2a;
+    display: none;
+    object-fit: cover;
+  }
+</style>
+</head>
+<body>
+
+<!-- Auth check happens in script below before rendering -->
+
+<div id="site-header">
+  <div id="header-top">
+    <div>
+      <div id="site-title">MILDB<span>US Military Asset Directory</span></div>
+    </div>
+    <div id="header-meta">
+      Administrator Panel
+    </div>
+  </div>
+  <nav id="main-nav">
+    <a href="index.html">Home</a>
+    <a href="aircraft.html">Aircraft</a>
+    <a href="naval.html">Naval</a>
+    <a href="bases.html">Bases</a>
+    <a href="news.html">News</a>
+    <a href="cards.html">Cards</a>
+    <a href="quiz.html">Quiz</a>
+  </nav>
+</div>
+
+<div class="admin-bar">
+  <span>&#9632; ADMIN PANEL &nbsp;&mdash;&nbsp; <span id="admin-username-display"></span></span>
+  <button class="logout-btn" onclick="doLogout()">Logout</button>
+</div>
+
+<div class="admin-nav">
+  <button class="active" onclick="showPanel('news-list', this)">News Articles</button>
+  <button onclick="showPanel('news-write', this)">Write Article</button>
+  <button onclick="showPanel('naval-images', this)">Naval Images</button>
+  <button onclick="showPanel('settings', this)">Settings</button>
+</div>
+
+<div id="wrapper" style="padding-top:14px;">
+
+  <!-- ===== NEWS LIST PANEL ===== -->
+  <div class="panel active" id="panel-news-list">
+    <div class="box">
+      <div class="box-header">
+        Published Articles
+        <button class="btn-outline" onclick="showPanel('news-write', document.querySelector('.admin-nav button:nth-child(2)'))">+ New Article</button>
+      </div>
+      <div class="box-body">
+        <div class="alert" id="list-alert"></div>
+        <div id="admin-news-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WRITE / EDIT PANEL ===== -->
+  <div class="panel" id="panel-news-write">
+    <div class="box">
+      <div class="box-header" id="write-panel-title">Write New Article</div>
+      <div class="box-body">
+        <div class="alert" id="write-alert"></div>
+        <input type="hidden" id="edit-id" value="">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="f-date">
+          </div>
+          <div class="form-group">
+            <label>Category Tag</label>
+            <select id="f-tag">
+              <option value="usaf">USAF</option>
+              <option value="usn">USN</option>
+              <option value="usmc">USMC</option>
+              <option value="intel">Intel</option>
+              <option value="news">General</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Headline</label>
+          <input type="text" id="f-title" placeholder="Article headline">
+        </div>
+
+        <div class="form-group">
+          <label>Hero Image URL <span style="color:#444;">(full article image)</span></label>
+          <input type="url" id="f-img" placeholder="https://example.com/image.jpg" oninput="previewImg('f-img','prev-img')">
+          <div class="form-hint">Paste a direct image URL. Leave blank for no image.</div>
+          <img id="prev-img" class="img-preview" alt="Preview">
+        </div>
+
+        <div class="form-group">
+          <label>Thumbnail URL <span style="color:#444;">(news list thumbnail)</span></label>
+          <input type="url" id="f-thumb" placeholder="https://example.com/thumb.jpg" oninput="previewImg('f-thumb','prev-thumb')">
+          <div class="form-hint">Smaller crop for the news list. Can be same as hero image.</div>
+          <img id="prev-thumb" class="img-preview" alt="Thumbnail Preview">
+        </div>
+
+        <div class="form-group">
+          <label>Article Body</label>
+          <textarea id="f-content" placeholder="Write the full article here. Separate paragraphs with a blank line.&#10;&#10;Second paragraph goes here."></textarea>
+          <div class="form-hint">Each line break creates a new paragraph. Leave a blank line between paragraphs.</div>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn" onclick="saveArticle()">Publish Article</button>
+          <button class="btn-outline" onclick="clearForm()">Clear</button>
+          <button class="btn-outline" onclick="showPanel('news-list', document.querySelector('.admin-nav button:nth-child(1)'))">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NAVAL IMAGES PANEL ===== -->
+  <div class="panel" id="panel-naval-images">
+    <div class="box">
+      <div class="box-header">Naval Asset Images</div>
+      <div class="box-body">
+        <p class="section-intro" style="margin-bottom:12px;">
+          Add image URLs for naval assets. Images appear in the Naval directory overview cards.
+        </p>
+        <div class="alert" id="naval-alert"></div>
+        <div id="naval-img-list"></div>
+        <div style="margin-top:12px;">
+          <button class="btn" onclick="saveNavalImages()">Save All Images</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS PANEL ===== -->
+  <div class="panel" id="panel-settings">
+    <div class="box">
+      <div class="box-header">Admin Settings</div>
+      <div class="box-body">
+        <div class="alert" id="settings-alert"></div>
+
+        <div style="margin-bottom:20px;">
+          <div style="font-family:monospace; font-size:11px; color:#777; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #2a2a2a;">Change Password</div>
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="s-current-pw" placeholder="Current password">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>New Password</label>
+              <input type="password" id="s-new-pw" placeholder="New password">
+            </div>
+            <div class="form-group">
+              <label>Confirm New Password</label>
+              <input type="password" id="s-confirm-pw" placeholder="Confirm new password">
+            </div>
+          </div>
+          <button class="btn" onclick="changePassword()">Update Password</button>
+        </div>
+
+        <div>
+          <div style="font-family:monospace; font-size:11px; color:#777; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #2a2a2a;">Data Management</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-outline" onclick="exportData()">Export News JSON</button>
+            <button class="btn-outline" style="border-color:#7c2a2a; color:#c86060;" onclick="resetNews()">Reset News to Defaults</button>
+          </div>
+          <div class="form-hint" style="margin-top:8px;">Export saves a JSON file of all current news articles. Reset restores the built-in default articles.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="site-footer">
+  &copy;2026 MILDB &bull; Administrator Panel &bull; <a href="index.html">Return to Site</a>
+</div>
+
+<script src="data.js"></script>
+<script>
+// ===== AUTH CHECK =====
+if (sessionStorage.getItem('mildb_admin') !== '1') {
+  window.location.href = 'admin-login.html?from=admin.html';
+}
+
+const creds = JSON.parse(localStorage.getItem('mildb_credentials') || '{"username":"admin","password":"mildb2026"}');
+document.getElementById('admin-username-display').textContent = creds.username;
+
+function doLogout() {
+  sessionStorage.removeItem('mildb_admin');
+  window.location.href = 'index.html';
+}
+
+// ===== PANEL SWITCHING =====
+function showPanel(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.admin-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(`panel-${name}`).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  if (name === 'news-list') renderNewsList();
+  if (name === 'naval-images') renderNavalImages();
+}
+
+// ===== NEWS DATA HELPERS =====
+function getNews() {
+  try {
+    const s = localStorage.getItem('mildb_news');
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  return [...NEWS_DATA_DEFAULT];
+}
+
+function saveNews(data) {
+  localStorage.setItem('mildb_news', JSON.stringify(data));
+}
+
+// ===== NEWS LIST =====
+function renderNewsList() {
+  const news = getNews();
+  const list = document.getElementById('admin-news-list');
+  list.innerHTML = '';
+
+  if (news.length === 0) {
+    list.innerHTML = '<p style="color:#555; font-family:monospace;">No articles. Write one using the Write Article tab.</p>';
+    return;
+  }
+
+  news.forEach(n => {
+    const div = document.createElement('div');
+    div.className = 'admin-news-item';
+    div.innerHTML = `
+      <div class="item-thumb">
+        ${(n.thumb || n.img) ? `<img src="${n.thumb || n.img}" alt="">` : '&#9992;'}
+      </div>
+      <div class="item-info">
+        <div class="item-title">${n.title}</div>
+        <div class="item-meta">
+          <span class="news-tag tag-${n.tag}" style="font-size:8px; padding:1px 4px;">${n.tag.toUpperCase()}</span>
+          &nbsp;${n.date}
+        </div>
+      </div>
+      <div class="item-actions">
+        <a href="news-detail.html?id=${n.id}" target="_blank" class="item-btn">View</a>
+        <button class="item-btn" onclick="editArticle(${n.id})">Edit</button>
+        <button class="item-btn del" onclick="deleteArticle(${n.id})">Delete</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ===== WRITE / EDIT =====
+function clearForm() {
+  document.getElementById('edit-id').value = '';
+  document.getElementById('f-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('f-tag').value = 'usaf';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-img').value = '';
+  document.getElementById('f-thumb').value = '';
+  document.getElementById('f-content').value = '';
+  document.getElementById('prev-img').style.display = 'none';
+  document.getElementById('prev-thumb').style.display = 'none';
+  document.getElementById('write-panel-title').textContent = 'Write New Article';
+  document.getElementById('write-alert').style.display = 'none';
+}
+
+function editArticle(id) {
+  const news = getNews();
+  const n = news.find(x => x.id === id);
+  if (!n) return;
+
+  document.getElementById('edit-id').value = id;
+  document.getElementById('f-date').value = n.date;
+  document.getElementById('f-tag').value = n.tag;
+  document.getElementById('f-title').value = n.title;
+  document.getElementById('f-img').value = n.img || '';
+  document.getElementById('f-thumb').value = n.thumb || '';
+  document.getElementById('f-content').value = n.content || n.body || '';
+  document.getElementById('write-panel-title').textContent = 'Edit Article';
+
+  previewImg('f-img', 'prev-img');
+  previewImg('f-thumb', 'prev-thumb');
+
+  showPanel('news-write', document.querySelector('.admin-nav button:nth-child(2)'));
+  window.scrollTo(0, 0);
+}
+
+function saveArticle() {
+  const title = document.getElementById('f-title').value.trim();
+  const content = document.getElementById('f-content').value.trim();
+  const date = document.getElementById('f-date').value;
+
+  if (!title) { showAlert('write-alert', 'error', 'Headline is required.'); return; }
+  if (!content) { showAlert('write-alert', 'error', 'Article body is required.'); return; }
+  if (!date) { showAlert('write-alert', 'error', 'Date is required.'); return; }
+
+  const news = getNews();
+  const editId = parseInt(document.getElementById('edit-id').value);
+
+  if (editId) {
+    // Update existing
+    const idx = news.findIndex(n => n.id === editId);
+    if (idx !== -1) {
+      news[idx] = {
+        ...news[idx],
+        date,
+        tag: document.getElementById('f-tag').value,
+        title,
+        img: document.getElementById('f-img').value.trim(),
+        thumb: document.getElementById('f-thumb').value.trim(),
+        content
+      };
+    }
+    showAlert('write-alert', 'success', 'Article updated successfully.');
+  } else {
+    // New article
+    const newId = news.length > 0 ? Math.max(...news.map(n => n.id)) + 1 : 1;
+    news.unshift({
+      id: newId,
+      date,
+      tag: document.getElementById('f-tag').value,
+      title,
+      img: document.getElementById('f-img').value.trim(),
+      thumb: document.getElementById('f-thumb').value.trim(),
+      content
+    });
+    showAlert('write-alert', 'success', 'Article published successfully.');
+    clearForm();
+  }
+
+  saveNews(news);
+}
+
+function deleteArticle(id) {
+  const news = getNews();
+  const n = news.find(x => x.id === id);
+  if (!n) return;
+  if (!confirm(`Delete article:\n"${n.title}"\n\nThis cannot be undone.`)) return;
+
+  const updated = news.filter(x => x.id !== id);
+  saveNews(updated);
+  showAlert('list-alert', 'success', 'Article deleted.');
+  renderNewsList();
+}
+
+// ===== NAVAL IMAGES =====
+function getNavalImages() {
+  try {
+    const s = localStorage.getItem('mildb_naval_imgs');
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  // Build from NAVAL_DATA defaults
+  const obj = {};
+  NAVAL_DATA.forEach(n => { obj[n.id] = n.img || ''; });
+  return obj;
+}
+
+function renderNavalImages() {
+  const imgs = getNavalImages();
+  const list = document.getElementById('naval-img-list');
+  list.innerHTML = '';
+
+  NAVAL_DATA.forEach(n => {
+    const currentImg = imgs[n.id] || '';
+    const div = document.createElement('div');
+    div.className = 'naval-img-item';
+    div.innerHTML = `
+      <div class="ship-thumb" id="ship-thumb-${n.id}">
+        ${currentImg ? `<img src="${currentImg}" alt="${n.name}">` : '&#9875;'}
+      </div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-family:monospace; font-size:12px; color:#d4a017; margin-bottom:4px;">${n.desig} — ${n.name}</div>
+        <div style="font-size:10px; color:#555; font-family:monospace; margin-bottom:6px;">${n.class} &bull; ${n.type}</div>
+        <input type="url" id="naval-img-${n.id}" value="${currentImg}"
+          placeholder="https://example.com/ship.jpg"
+          oninput="updateShipThumb('${n.id}')"
+          style="width:100%; background:#0a0a0a; border:1px solid #2a2a2a; color:#e8e8e8; padding:5px 8px; font-family:monospace; font-size:11px; outline:none; box-sizing:border-box;">
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function updateShipThumb(id) {
+  const url = document.getElementById(`naval-img-${id}`).value.trim();
+  const thumb = document.getElementById(`ship-thumb-${id}`);
+  if (url) {
+    thumb.innerHTML = `<img src="${url}" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='&#9875;'">`;
+  } else {
+    thumb.innerHTML = '&#9875;';
+  }
+}
+
+function saveNavalImages() {
+  const imgs = {};
+  NAVAL_DATA.forEach(n => {
+    imgs[n.id] = document.getElementById(`naval-img-${n.id}`).value.trim();
+  });
+  localStorage.setItem('mildb_naval_imgs', JSON.stringify(imgs));
+  showAlert('naval-alert', 'success', 'Naval images saved. Reload the Naval page to see changes.');
+}
+
+// ===== SETTINGS =====
+function changePassword() {
+  const current = document.getElementById('s-current-pw').value;
+  const newPw = document.getElementById('s-new-pw').value;
+  const confirm = document.getElementById('s-confirm-pw').value;
+
+  const creds = JSON.parse(localStorage.getItem('mildb_credentials') || '{"username":"admin","password":"mildb2026"}');
+
+  if (current !== creds.password) {
+    showAlert('settings-alert', 'error', 'Current password is incorrect.');
+    return;
+  }
+  if (newPw.length < 6) {
+    showAlert('settings-alert', 'error', 'New password must be at least 6 characters.');
+    return;
+  }
+  if (newPw !== confirm) {
+    showAlert('settings-alert', 'error', 'New passwords do not match.');
+    return;
+  }
+
+  creds.password = newPw;
+  localStorage.setItem('mildb_credentials', JSON.stringify(creds));
+  document.getElementById('s-current-pw').value = '';
+  document.getElementById('s-new-pw').value = '';
+  document.getElementById('s-confirm-pw').value = '';
+  showAlert('settings-alert', 'success', 'Password updated successfully.');
+}
+
+function exportData() {
+  const news = getNews();
+  const blob = new Blob([JSON.stringify(news, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `mildb-news-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function resetNews() {
+  if (!confirm('Reset all news articles to the built-in defaults?\n\nAll custom articles will be lost.')) return;
+  localStorage.removeItem('mildb_news');
+  showAlert('settings-alert', 'success', 'News reset to defaults. Reload the News page to see changes.');
+}
+
+// ===== UTILS =====
+function showAlert(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = `alert ${type}`;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+function previewImg(inputId, previewId) {
+  const url = document.getElementById(inputId).value.trim();
+  const img = document.getElementById(previewId);
+  if (url) {
+    img.src = url;
+    img.style.display = 'block';
+    img.onerror = () => { img.style.display = 'none'; };
+  } else {
+    img.style.display = 'none';
+  }
+}
+
+// ===== INIT =====
+// Set today's date as default
+document.getElementById('f-date').value = new Date().toISOString().slice(0,10);
+
+// Check if opened with ?edit=ID
+const urlParams = new URLSearchParams(window.location.search);
+const editParam = urlParams.get('edit');
+if (editParam) {
+  editArticle(parseInt(editParam));
+} else {
+  renderNewsList();
+}
+
+// Check if opened with ?editnaval=ID
+const editNaval = urlParams.get('editnaval');
+if (editNaval) {
+  showPanel('naval-images', document.querySelector('.admin-nav button:nth-child(3)'));
+}
+</script>
+</body>
+</html>
